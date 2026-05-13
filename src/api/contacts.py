@@ -1,7 +1,8 @@
 from typing import List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from src.database.models import User
 from src.services.auth import get_current_user
 from src.database.db import get_db
@@ -39,17 +40,29 @@ async def get_upcoming_birthdays(
     return await contacts_service.get_upcoming_birthdays(user, days)
 
 
-@router.get("/{contact_id}", response_model=ContactResponseModel | None)
+@router.get("/{contact_id}", response_model=ContactResponseModel)
 async def get_contact(
     contact_id: int,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
     contacts_service = ContactsService(db)
-    return await contacts_service.get_contact_by_id(contact_id, user)
+    contact = await contacts_service.get_contact_by_id(contact_id, user)
+
+    if contact is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Contact not found",
+        )
+
+    return contact
 
 
-@router.post("/", response_model=ContactResponseModel)
+@router.post(
+    "/",
+    response_model=ContactResponseModel,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_contact(
     body: ContactModel,
     db: AsyncSession = Depends(get_db),
@@ -59,7 +72,7 @@ async def create_contact(
     return await contacts_service.create_contact(body, user)
 
 
-@router.put("/{contact_id}", response_model=ContactResponseModel | None)
+@router.put("/{contact_id}", response_model=ContactResponseModel)
 async def update_contact(
     contact_id: int,
     body: ContactModel,
@@ -67,14 +80,30 @@ async def update_contact(
     user: User = Depends(get_current_user),
 ):
     contacts_service = ContactsService(db)
-    return await contacts_service.update_contact(contact_id, body, user)
+    contact = await contacts_service.update_contact(contact_id, body, user)
+
+    if contact is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Contact not found",
+        )
+
+    return contact
 
 
-@router.delete("/{contact_id}", response_model=ContactResponseModel | None)
+@router.delete("/{contact_id}", response_model=ContactResponseModel)
 async def delete_contact(
     contact_id: int,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
     contacts_service = ContactsService(db)
-    return await contacts_service.remove_contact(contact_id, user)
+    contact = await contacts_service.remove_contact(contact_id, user)
+
+    if contact is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Contact not found",
+        )
+
+    return contact

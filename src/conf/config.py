@@ -12,32 +12,36 @@ except Exception:
     pass
 
 
+def get_required_env(name: str) -> str:
+    value = os.getenv(name)
+    if value is None or value == "":
+        raise RuntimeError(f"Environment variable {name} is required")
+    return value
+
+
 class Config:
+    DB_URL: str = get_required_env("DB_URL")
 
-    DB_URL = os.getenv(
-        "DB_URL",
-        "postgresql+asyncpg://postgres:Mqwertyui86@localhost:5432/contacts",
-    )
-    JWT_SECRET = os.getenv("JWT_SECRET", "your_jwt_secret_key")
-    JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
-    JWT_EXPIRATION_SECONDS = int(os.getenv("JWT_EXPIRATION_SECONDS", 3600))
+    JWT_SECRET: str = get_required_env("JWT_SECRET")
+    JWT_ALGORITHM: str = get_required_env("JWT_ALGORITHM")
+    JWT_EXPIRATION_SECONDS: int = int(get_required_env("JWT_EXPIRATION_SECONDS"))
 
-    MAIL_USERNAME: EmailStr = "yurii.osadchiy@meta.ua"
-    MAIL_PASSWORD: SecretStr = SecretStr("Mqwertyui86!")
-    MAIL_FROM: EmailStr = "yurii.osadchiy@meta.ua"
-    MAIL_PORT: int = 465
-    MAIL_SERVER: str = "smtp.meta.ua"
-    MAIL_FROM_NAME: str = "Rest API Service"
-    MAIL_STARTTLS: bool = False
-    MAIL_SSL_TLS: bool = True
-    USE_CREDENTIALS: bool = True
-    VALIDATE_CERTS: bool = True
+    MAIL_USERNAME: EmailStr = get_required_env("MAIL_USERNAME")
+    MAIL_PASSWORD: SecretStr = SecretStr(get_required_env("MAIL_PASSWORD"))
+    MAIL_FROM: EmailStr = get_required_env("MAIL_FROM")
+    MAIL_PORT: int = int(get_required_env("MAIL_PORT"))
+    MAIL_SERVER: str = get_required_env("MAIL_SERVER")
+    MAIL_FROM_NAME: str = get_required_env("MAIL_FROM_NAME")
+    MAIL_STARTTLS: bool = get_required_env("MAIL_STARTTLS").lower() == "true"
+    MAIL_SSL_TLS: bool = get_required_env("MAIL_SSL_TLS").lower() == "true"
+    USE_CREDENTIALS: bool = get_required_env("USE_CREDENTIALS").lower() == "true"
+    VALIDATE_CERTS: bool = get_required_env("VALIDATE_CERTS").lower() == "true"
 
-    ORIGINS = os.getenv("ORIGINS", "http://localhost:3000").split(",")
+    ORIGINS: list[str] = get_required_env("ORIGINS").split(",")
 
-    CLOUDINARY_NAME = "dprywbm8e"
-    CLOUDINARY_API_KEY = 459371715835687
-    CLOUDINARY_API_SECRET = "jF_YVIfSr6hjlHbM37WJ9x54tEs"
+    CLOUDINARY_NAME: str = get_required_env("CLOUDINARY_NAME")
+    CLOUDINARY_API_KEY: str = get_required_env("CLOUDINARY_API_KEY")
+    CLOUDINARY_API_SECRET: str = get_required_env("CLOUDINARY_API_SECRET")
 
 
-config = Config
+config = Config()
